@@ -76,6 +76,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onOpenQuote }) => {
                 <img
                   src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80"
                   alt="Parque Gráfico e Produção"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent flex items-end p-4">

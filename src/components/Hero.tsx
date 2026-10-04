@@ -97,6 +97,10 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onOpenQuote }) =>
                   <img
                     src={cartaoVernizRealImg}
                     alt="Cartão de Visita com Verniz Localizado - Gráfica Vinigor"
+                    fetchPriority="high"
+                    decoding="async"
+                    width={400}
+                    height={300}
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
@@ -119,6 +123,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onOpenQuote }) =>
                     <img
                       src={receitaBrancaImg}
                       alt="Papelaria Médica"
+                      decoding="async"
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-md object-cover shrink-0"
                     />
                     <div className="min-w-0">
@@ -131,6 +138,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onOpenQuote }) =>
                     <img
                       src={windBannerFacaImg}
                       alt="Comunicação Visual"
+                      decoding="async"
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-md object-cover shrink-0"
                     />
                     <div className="min-w-0">
