@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer or administrator profile for Gráfica Vinigor.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the user.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL.",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"],
+          "description": "Access control role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "QuoteRequest": {
+      "title": "QuoteRequest",
+      "description": "Print shop quote request submitted by an authenticated customer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer who created the quote.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Customer or company name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "clientPhone": {
+          "type": "string",
+          "description": "Customer WhatsApp phone number.",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional customer email address.",
+          "maxLength": 254
+        },
+        "category": {
+          "type": "string",
+          "description": "Service category slug.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "categoryName": {
+          "type": "string",
+          "description": "Human-readable service category name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "product": {
+          "type": "string",
+          "description": "Requested printed product name.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Requested print run quantity.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "paper": {
+          "type": "string",
+          "description": "Selected paper or substrate.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "finishing": {
+          "type": "string",
+          "description": "Selected print finishing.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "hasArtwork": {
+          "type": "string",
+          "enum": ["sim", "preciso", "ajuste"],
+          "description": "Artwork readiness status."
+        },
+        "observations": {
+          "type": "string",
+          "description": "Additional customer notes.",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pendente", "em_analise", "orcado", "concluido", "cancelado"],
+          "description": "Lifecycle status of the quote request."
+        },
+        "adminNotes": {
+          "type": "string",
+          "description": "Internal response or pricing notes set by an admin.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "clientName",
+        "clientPhone",
+        "category",
+        "categoryName",
+        "product",
+        "quantity",
+        "paper",
+        "finishing",
+        "hasArtwork",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Administrator email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores verified user profile records, strictly isolated to owner or admin read access."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/QuoteRequest" },
+      "description": "Stores customer quote requests submitted via the QuoteAssistant simulator."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Stores administrator privilege records for RBAC verification."
+    }
+  }
+}

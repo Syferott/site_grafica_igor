@@ -14,11 +14,13 @@ import { AboutSection } from './components/AboutSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { QuotesModal } from './components/QuotesModal';
 import { scrollToSection } from './utils/scroll';
 
 export default function App() {
   const [quoteCategory, setQuoteCategory] = useState<string>('offset');
   const [quoteProduct, setQuoteProduct] = useState<string>('');
+  const [quotesModalOpen, setQuotesModalOpen] = useState<boolean>(false);
 
   const handleSelectProductForQuote = (productName: string, category: string) => {
     setQuoteCategory(category);
@@ -37,7 +39,10 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#0f141c] text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-slate-950 w-full max-w-full">
       {/* Navigation */}
-      <Header onOpenQuoteModal={handleOpenQuote} />
+      <Header
+        onOpenQuoteModal={handleOpenQuote}
+        onOpenSavedQuotes={() => setQuotesModalOpen(true)}
+      />
 
       {/* Main Content */}
       <main className="flex-1">
@@ -59,6 +64,7 @@ export default function App() {
         <QuoteAssistant 
           initialCategory={quoteCategory}
           initialProduct={quoteProduct}
+          onOpenSavedQuotes={() => setQuotesModalOpen(true)}
         />
 
         {/* Visual Showcase / Portfolio of Printed Materials */}
@@ -76,6 +82,12 @@ export default function App() {
 
       {/* Floating WhatsApp with Quick Messages */}
       <FloatingWhatsApp />
+
+      {/* Saved Quotes / Client Account Modal */}
+      <QuotesModal
+        isOpen={quotesModalOpen}
+        onClose={() => setQuotesModalOpen(false)}
+      />
     </div>
   );
 }

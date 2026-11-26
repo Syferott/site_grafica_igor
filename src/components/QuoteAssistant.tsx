@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
-import { Calculator, MessageCircle, Send, CheckCircle2, Sparkles, FileUp } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Calculator, MessageCircle, CheckCircle2, FileText } from 'lucide-react';
 import { COMPANY_INFO, SERVICE_CATEGORIES } from '../data/siteData';
+import { useFirebase } from '../context/FirebaseContext';
 
 interface QuoteAssistantProps {
   initialCategory?: string;
   initialProduct?: string;
+  onOpenSavedQuotes?: () => void;
 }
 
 export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
   initialCategory = 'offset',
-  initialProduct = ''
+  initialProduct = '',
+  onOpenSavedQuotes,
 }) => {
+  const { user, saveQuote } = useFirebase();
   const [category, setCategory] = useState(initialCategory);
   const [product, setProduct] = useState(initialProduct);
   const [customProduct, setCustomProduct] = useState('');
@@ -22,6 +26,13 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
   const [clientPhone, setClientPhone] = useState('');
   const [observations, setObservations] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [savedToAccount, setSavedToAccount] = useState(false);
+
+  useEffect(() => {
+    if (user?.displayName) {
+      setClientName((prev) => prev || user.displayName!.slice(0, 120));
+    }
+  }, [user]);
 
   // Available products for chosen category
   const activeCategoryObj = SERVICE_CATEGORIES.find(c => c.id === category) || SERVICE_CATEGORIES[0];
@@ -60,11 +71,31 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
     return encodeURIComponent(text);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const waUrl = `https://wa.me/${COMPANY_INFO.phoneClean}?text=${generateWhatsAppMessage()}`;
-    window.open(waUrl, '_blank');
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
+    setSavedToAccount(false);
+
+    if (user && user.emailVerified) {
+      const finalProduct = customProduct.trim() || currentProductName;
+      const savedId = await saveQuote({
+        clientName,
+        clientPhone,
+        category,
+        categoryName: activeCategoryObj.name,
+        product: finalProduct,
+        quantity,
+        paper,
+        finishing,
+        hasArtwork,
+        observations,
+      });
+      if (savedId) {
+        setSavedToAccount(true);
+      }
+    }
   };
 
   return (
@@ -98,6 +129,11 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
               <p className="text-slate-300 text-sm max-w-md mx-auto">
                 A janela do WhatsApp foi aberta com todos os detalhes do seu pedido. Nossa equipe na Penha responderá em instantes.
               </p>
+              {savedToAccount && (
+                <p className="text-xs font-semibold text-emerald-400">
+                  ✓ Este orçamento também foi salvo no seu histórico da conta Google.
+                </p>
+              )}
               <div className="pt-4 flex flex-wrap justify-center gap-3">
                 <a
                   href={`https://wa.me/${COMPANY_INFO.phoneClean}?text=${generateWhatsAppMessage()}`}
@@ -108,6 +144,16 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                   <MessageCircle className="w-4 h-4 text-white stroke-[2.2]" />
                   Abrir WhatsApp Novamente
                 </a>
+                {onOpenSavedQuotes && (
+                  <button
+                    type="button"
+                    onClick={onOpenSavedQuotes}
+                    className="px-5 py-2.5 bg-slate-800 border border-slate-700 text-emerald-300 font-semibold text-sm rounded-xl hover:bg-slate-700 inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Ver Meus Orçamentos
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
@@ -168,6 +214,7 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                   {product === 'outro' && (
                     <input
                       type="text"
+                      maxLength={150}
                       placeholder="Especifique qual material precisa..."
                       value={customProduct}
                       onChange={(e) => setCustomProduct(e.target.value)}
@@ -182,6 +229,7 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                   </label>
                   <input
                     type="text"
+                    maxLength={60}
                     placeholder="Ex: 500 un, 1.000 un, 5 blocos, 2 wind banners"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -288,6 +336,7 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                   </label>
                   <input
                     type="text"
+                    maxLength={120}
                     placeholder="Ex: Dr. Roberto / Pizzaria do Bairro"
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
@@ -302,6 +351,8 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                   </label>
                   <input
                     type="tel"
+                    minLength={8}
+                    maxLength={30}
                     placeholder="Ex: (21) 99999-9999"
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
@@ -318,6 +369,7 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
                 </label>
                 <textarea
                   rows={2}
+                  maxLength={1000}
                   placeholder="Algum detalhe de prazo, formato especial ou preferência de entrega/retirada na Penha..."
                   value={observations}
                   onChange={(e) => setObservations(e.target.value)}
@@ -327,9 +379,22 @@ export const QuoteAssistant: React.FC<QuoteAssistantProps> = ({
 
               {/* Submit CTA */}
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-xs text-slate-400">
-                  🔒 Seus dados são usados exclusivamente para a elaboração do seu orçamento.
-                </p>
+                <div className="text-xs text-slate-400 space-y-1">
+                  <p>
+                    🔒 Seus dados são usados exclusivamente para a elaboração do seu orçamento.
+                  </p>
+                  {onOpenSavedQuotes && (
+                    <button
+                      type="button"
+                      onClick={onOpenSavedQuotes}
+                      className="text-emerald-400 hover:text-emerald-300 font-semibold underline cursor-pointer"
+                    >
+                      {user
+                        ? 'Ver meus orçamentos salvos na conta'
+                        : 'Entre com Google para salvar seu histórico de orçamentos'}
+                    </button>
+                  )}
+                </div>
 
                 <button
                   type="submit"

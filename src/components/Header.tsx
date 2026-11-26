@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Clock, MessageCircle, Menu, X } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, MessageCircle, Menu, X, User } from 'lucide-react';
 import { COMPANY_INFO } from '../data/siteData';
 import { scrollToSection } from '../utils/scroll';
+import { useFirebase } from '../context/FirebaseContext';
 
 interface HeaderProps {
   onOpenQuoteModal?: (presetCategory?: string) => void;
+  onOpenSavedQuotes?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal, onOpenSavedQuotes }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, quotes } = useFirebase();
 
   const navLinks = [
     { label: 'Início', href: '#inicio' },
@@ -136,6 +139,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
 
           {/* Action CTAs */}
           <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0 xl:min-w-[180px] 2xl:min-w-[220px]">
+            {onOpenSavedQuotes && (
+              <button
+                onClick={onOpenSavedQuotes}
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                title={user ? `Conta: ${user.displayName || user.email}` : 'Entrar / Meus Orçamentos'}
+              >
+                <User className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>{user ? `Meus (${quotes.length})` : 'Entrar'}</span>
+              </button>
+            )}
+
             <button
               onClick={() => onOpenQuoteModal ? onOpenQuoteModal() : handleNavClick('#orcamento')}
               className="hidden sm:inline-flex items-center justify-center px-3 2xl:px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
@@ -180,6 +194,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuoteModal }) => {
             </button>
           ))}
           <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">
+            {onOpenSavedQuotes && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenSavedQuotes();
+                }}
+                className="w-full text-center py-2.5 px-4 bg-slate-100 text-slate-800 font-bold text-sm rounded-lg border border-slate-300 hover:bg-slate-200 flex items-center justify-center gap-2"
+              >
+                <User className="w-4 h-4 text-emerald-600" />
+                <span>{user ? `Meus Orçamentos (${quotes.length})` : 'Entrar / Meus Orçamentos'}</span>
+              </button>
+            )}
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
